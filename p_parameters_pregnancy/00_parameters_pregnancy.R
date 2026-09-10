@@ -3,14 +3,14 @@
 #-------------------------------------------
 
 # 1. datasources with EUROCAT
-datasources_with_EUROCAT <- c("SAIL Databank", "VID", "ATS") 
+datasources_with_EUROCAT <- c("SAIL Databank","ATS") 
 thisdatasource_has_EUROCAT <- ifelse(thisdatasource %in% datasources_with_EUROCAT,TRUE,FALSE)
 
 # 2. datasources with itemsets stream from medical observation
-datasource_with_itemsets_stream_from_medical_obs <- c("BIFAP","VID","PHARMO","EpiChron","HSD","SNDS","DANREG") 
+datasource_with_itemsets_stream_from_medical_obs <- c("BIFAP","PHARMO","EpiChron","HSD","SNDS","DANREG") 
 this_datasource_has_itemsets_stream_from_medical_obs <- ifelse(thisdatasource %in% datasource_with_itemsets_stream_from_medical_obs,TRUE,FALSE) 
 # 3. datasources with prompt
-datasource_with_prompt <- c("TEST","ARS","PHARMO","UOSL","VID","CPRD","GePaRD","EpiChron","SIDIAP","SAIL Databank","EFEMERIS", "POMME",  "DANREG" ,"KI", "THL", "FERR", "RDRU_FISABIO", "CASERTA", "ATS") 
+datasource_with_prompt <- c("TEST","ARS","PHARMO","UOSL","CPRD","GePaRD","EpiChron","SIDIAP","SAIL Databank","EFEMERIS", "POMME",  "DANREG" ,"KI", "THL", "FERR", "RDRU_FISABIO", "CASERTA", "ATS") 
 this_datasource_has_prompt <- ifelse(thisdatasource %in% datasource_with_prompt,TRUE,FALSE) 
 
 # 4. datasource with VISIT_OCCURRENCE prompt
@@ -22,7 +22,7 @@ datasource_with_procedures <- c("TO_ADD","TEST","ARS","VID", "BIFAP", "CASERTA",
 this_datasource_has_procedures <- ifelse(thisdatasource %in% datasource_with_procedures,TRUE,FALSE) 
 
 # 6 .datasource with specific PROCEDURES
-datasource_with_specific_procedures <- c("TO_ADD","TEST","ARS","ATS", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "PHARMO", "UOSL","VID","THL")
+datasource_with_specific_procedures <- c("TO_ADD","TEST","ARS","ATS", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "PHARMO", "UOSL","THL")
 
 this_datasource_has_specific_procedures <- ifelse(thisdatasource %in% datasource_with_specific_procedures,TRUE,FALSE) 
 # 7. datasource with CONCEPTSETS
@@ -30,7 +30,7 @@ datasource_with_conceptsets <- c("TO_ADD","TEST","VID", "BIFAP", "CASERTA","SNDS
 this_datasource_has_conceptsets <- ifelse(thisdatasource %in% datasource_with_conceptsets,TRUE,FALSE) 
 
 # 8. datasource with person rel table
-datasource_with_person_rel_table <- c("EFEMERIS", "POMME",  "THL", "ARS", "FERR", "UOSL", "SAIL Databank", "RDRU_FISABIO", "DANREG", "VID", "SIDIAP","SNDS", "ATS") 
+datasource_with_person_rel_table <- c("EFEMERIS", "POMME",  "THL", "ARS", "FERR", "UOSL", "SAIL Databank", "RDRU_FISABIO", "DANREG", "SIDIAP","SNDS", "ATS") 
 this_datasource_has_person_rel_table <- ifelse(thisdatasource %in% datasource_with_person_rel_table, TRUE, FALSE)
 
 # 9. datasource with prompt with child person_id
