@@ -104,6 +104,44 @@ list_of_primary_meaning_more_reliable <- c("emergency_hospital_contact_primary",
                                            "virtual_hospital_contact_primary",
                                            "diagnosis_from_hospital_without_patient_contact_primary")
 
+
+# Orange records (see step_05_01 and step_05_02)
+# In some data sources (DANREG) the same source record is split by the ETL in two records with the same record_date:
+#   - a diagnosis (EVENTS -> CONCEPTSETS stream) with a SA/T code
+#   - the gestational age (MEDICAL_OBSERVATIONS -> ITEMSETS stream)
+# The pair is fused into a single orange record: start of pregnancy not imputed (gestational age available),
+# end of pregnancy not certain (follow-up visits repeat the same diagnosis and gestational age after the real end).
+# Orange quality is between green and yellow. Records of the pair that remain unpaired are dropped.
+datasource_with_orange_records <- c("DANREG")
+this_datasource_has_orange_records <- ifelse(thisdatasource %in% datasource_with_orange_records, TRUE, FALSE)
+
+type_of_end_orange_records <- c("SA", "T", "ECT-MOL")
+
+list_of_meanings_orange_records <- c("gestational_age_for_nonbirth_pregnancy_end",
+                                     "emergency_hospital_contact_primary",
+                                     "emergency_hospital_contact_secondary",
+                                     "hospital_contact_less_than_12_hours_primary",
+                                     "hospital_contact_less_than_12_hours_secondary",
+                                     "hospital_contact_12_hours_or_more_primary",
+                                     "hospital_contact_12_hours_or_more_secondary",
+                                     "additional_diagnoses_for_nonbirth_pregnancy_end",
+                                     "hospital_contact_for_deceased_primary",
+                                     "off_permises_hospital_contact_primary",
+                                     "virtual_hospital_contact_primary",
+                                     "diagnosis_from_hospital_without_patient_contact_primary",
+                                     "hospital_contact_for_deceased_secondary",
+                                     "off_permises_hospital_contact_secondary",
+                                     "virtual_hospital_contact_secondary",
+                                     "diagnosis_from_hospital_without_patient_contact_secondary",
+                                     "malformation_diagnoses_for_nonbirth_pregnancy_end",
+                                     "emergency_hospital_contact_supplementary",
+                                     "hospital_contact_less_than_12_hours_supplementary",
+                                     "hospital_contact_12_hours_or_more_supplementary",
+                                     "off_permises_hospital_contact_supplementary",
+                                     "virtual_hospital_contact_supplementary",
+                                     "hospital_contact_physical_not_further_specified_primary",
+                                     "hospital_contact_physical_not_further_specified_secondary")
+
 # list of meaning that are not implying pregnancy, but have info about it
 meaning_start_not_implying_pregnancy <- c("from_itemset_LastMestrualPeriod", 
                                           "imputed_from_service_for_ongoing_pregnancy", 
