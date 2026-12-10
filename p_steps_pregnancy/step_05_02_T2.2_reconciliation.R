@@ -6,7 +6,8 @@
 
 if (TEST){
   # Dir test
-  testname <- "05_02_test_DANREG_MO_record"
+  testname <- "05_02_test_DANREG_orange"
+  # testname <- "05_02_test_DANREG_MO_record"
   thisdirinput <- file.path(dirtest,testname)
   dir.create(thisdirinput, showWarnings = F)
   
@@ -64,17 +65,6 @@ if(thisdatasource == "VID"){
                        -record_date),]
   D3_gop<-D3_gop[, YGrecon:=0]
   
-} else if (thisdatasource == "DANREG") {
-  
-  D3_gop <- D3_gop[meaning == "gestational_age_for_nonbirth_pregnancy_end", pers_group_id := paste0(person_id, "_GA")]
-  
-  D3_gop <- D3_gop[, record_date_order := -as.integer(record_date)]
-  D3_gop <- D3_gop[meaning == "gestational_age_for_nonbirth_pregnancy_end",
-                   record_date_order := as.integer(record_date)]
-  D3_gop <- D3_gop[order(pers_group_id, 
-                         order_quality, 
-                         record_date_order),]
-  
 } else {
   
   D3_gop<-D3_gop[order(pers_group_id, 
@@ -97,12 +87,26 @@ D3_gop <- D3_gop[, description := paste0("1:", record_description, "/")]
 # Record comparison
 #------------------
 
-list_of_D3_gop <- vector(mode = "list")
 D3_gop <- D3_gop[, algorithm_for_reconciliation := ""]
 
 D3_gop <- D3_gop[, number_of_records_in_the_group := max(n), by = "pers_group_id"]
-threshold = 7 
-counter = 1
+
+# colour_rule: colour used by the reconciliation rules. It is the real colour 
+# (coloured_order) for all the records; only the principal orange records 
+# entering phase B are set to "1_green"
+D3_gop[, colour_rule := coloured_order]
+
+# orange_group_id: group of the orange record at the end of phase A, used to 
+# attach the records absorbed in phase A to the final pregnancy of their 
+# principal record (NA for the other colours)
+D3_gop[, orange_group_id := NA_character_]
+
+# absorbed_orange: 1 for the orange records absorbed in phase A 
+# (follow-up records of the same orange episode). They are kept in the output 
+# for traceability.
+D3_gop[, absorbed_orange := 0]
+
+threshold = 7
 
 list_of_not_LB_SB <- c("T", "ECT", "UNF", "SA")
 
@@ -135,32 +139,27 @@ if(D3_gop[is.na(record_date), .N] > 0){
 }
 
 
-if(thisdatasource == 'DANREG'){
-  list_of_record_date_to_be_excluded = c()
-}
+#-------------------------------------------------------------------------------
+# Reconciliation of groups of records
+#-------------------------------------------------------------------------------
+# The same procedure is used in phase A (only orange records) and in phase B (all the records).
+# The rules use colour_rule, that is the colour of the record (coloured_order) except for the
+# orange records in phase B, that are treated as green. coloured_order always keeps the real colour.
 
-
-
+reconcile_groups_of_records <- function(D3_gop) {
+  
+  list_of_D3_gop <- vector(mode = "list")
+  counter <- 1
+  
 while (D3_gop[,.N]!=0) {
   n_of_iteration <- max(D3_gop[, n])
   D3_gop <- D3_gop[, new_pregnancy_group := 0]
   D3_gop <- D3_gop[, new_group := 0]
   D3_gop <- D3_gop[, n_max:= max(n), pers_group_id]
-  
-  D3_gop[, type_end_already_updated_from_same_record_date:= 0]
-  
+
   for (i in seq(1, n_of_iteration)) {
     cat(paste0("reconciling record ", i, " of ", n_of_iteration, " \n"))
-    
-    if(thisdatasource == 'DANREG'){
 
-      D3_gop <- D3_gop[!(coloured_order == "2_yellow" & meaning == "gestational_age_for_nonbirth_pregnancy_end" &
-                           paste0(person_id, "_", record_date) %in% list_of_record_date_to_be_excluded)]
-      D3_gop <- D3_gop[order(pers_group_id, n)][, n := seq_len(.N), by = "pers_group_id"]
-      D3_gop <- D3_gop[, number_of_records_in_the_group := .N, by = "pers_group_id"]
-      D3_gop <- D3_gop[, n_max := .N, by = "pers_group_id"]
-    }
-    
     D3_gop <- D3_gop[, recon := 0]
     D3_gop <- D3_gop[number_of_records_in_the_group < i, recon :=1]
     
@@ -168,6 +167,7 @@ while (D3_gop[,.N]!=0) {
     D3_gop <- D3_gop[recon == 0, pregnancy_start_date_next_record := shift(pregnancy_start_date, n = i,  fill = as.Date("9999-12-31"), type=c("lead")), by = "pers_group_id"]
     D3_gop <- D3_gop[recon == 0, pregnancy_end_date_next_record := shift(pregnancy_end_date, n = i,  fill = as.Date("9999-12-31"), type=c("lead")), by = "pers_group_id"]
     D3_gop <- D3_gop[recon == 0, coloured_order_next_record := shift(coloured_order, n = i, fill = 0, type=c("lead")), by = "pers_group_id"]
+    D3_gop <- D3_gop[recon == 0, colour_rule_next_record := shift(colour_rule, n = i, fill = 0, type=c("lead")), by = "pers_group_id"]
     D3_gop <- D3_gop[recon == 0, type_of_pregnancy_end_next_record := shift(type_of_pregnancy_end, n = i, fill = NA, type=c("lead")), by = "pers_group_id"]
     D3_gop <- D3_gop[recon == 0, record_date_next_record := shift(record_date, n = i, fill = NA, type=c("lead")), by = "pers_group_id"]
     D3_gop <- D3_gop[recon == 0, start_diff := abs(as.integer(pregnancy_start_date - pregnancy_start_date_next_record))]
@@ -191,12 +191,6 @@ while (D3_gop[,.N]!=0) {
     }
 
     D3_gop <- D3_gop[recon == 0, record_description_next_record:= shift(record_description, n = i, fill = NA, type=c("lead")), by = "pers_group_id"]
-    
-    
-    # if(thisdatasource == 'DANREG'){
-    #   D3_gop <- D3_gop[!(coloured_order == "2_yellow" & 
-    #                        paste0(person_id, "_", record_date) %in% list_of_record_date_to_be_excluded)]    }
-    # 
     
     #----------------------------------------------------------
     # Rule 1: Abs(Record date – record date next record) > 280
@@ -222,7 +216,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 3: G-Y, LB 
     #----------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "2_yellow" & 
+                       colour_rule == "1_green" & colour_rule_next_record == "2_yellow" & 
                        type_of_pregnancy_end_next_record == "LB" &
                        pregnancy_end_date + 168 < pregnancy_end_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -231,7 +225,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 4: G-Y, SB
     #----------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "2_yellow" & 
+                       colour_rule == "1_green" & colour_rule_next_record == "2_yellow" & 
                        type_of_pregnancy_end_next_record == "SB" &
                        pregnancy_end_date + 168 < pregnancy_end_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -240,7 +234,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 5: G-Y, not LB or SB 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "2_yellow" & 
+                       colour_rule == "1_green" & colour_rule_next_record == "2_yellow" & 
                        type_of_pregnancy_end_next_record %in% list_of_not_LB_SB &
                        pregnancy_end_date + 56 < pregnancy_end_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -250,13 +244,13 @@ while (D3_gop[,.N]!=0) {
     # Rule 6: G-B 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "1_green" & colour_rule_next_record == "3_blue" &
                        meaning_next_record %notin% list_of_meanings_with_specific_maxgap_thisdatasource &
                        pregnancy_start_date - maxgap > record_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "1_green" & colour_rule_next_record == "3_blue" &
                        meaning_next_record %in% list_of_meanings_with_specific_maxgap_thisdatasource &
                        pregnancy_start_date - maxgap_specific_meanings > record_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -267,14 +261,14 @@ while (D3_gop[,.N]!=0) {
     # Rule 7: G-R
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "4_red" &
+                       colour_rule == "1_green" & colour_rule_next_record == "4_red" &
                        meaning_next_record %notin% list_of_meanings_with_specific_maxgap_thisdatasource &
                        (pregnancy_end_date + maxgap < record_date_next_record |
                           pregnancy_start_date - maxgap > record_date_next_record), 
                      `:=`(new_pregnancy_group = 1)]
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "1_green" & coloured_order_next_record == "4_red" &
+                       colour_rule == "1_green" & colour_rule_next_record == "4_red" &
                        meaning_next_record %in% list_of_meanings_with_specific_maxgap_thisdatasource &
                        (pregnancy_end_date + maxgap_specific_meanings < record_date_next_record |
                           pregnancy_start_date - maxgap > record_date_next_record), 
@@ -285,7 +279,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 8: Y-Y, LB
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "2_yellow" & 
+                       colour_rule == "2_yellow" & colour_rule_next_record == "2_yellow" & 
                        type_of_pregnancy_end_next_record == "LB" &
                        pregnancy_end_date + 168 < pregnancy_end_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -294,7 +288,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 9: Y-Y, SB
     #----------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "2_yellow" & 
+                       colour_rule == "2_yellow" & colour_rule_next_record == "2_yellow" & 
                        type_of_pregnancy_end_next_record == "SB" &
                        pregnancy_end_date + 168 < pregnancy_end_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -303,7 +297,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 10: Y-Y, not LB or SB 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "2_yellow" & 
+                       colour_rule == "2_yellow" & colour_rule_next_record == "2_yellow" & 
                        type_of_pregnancy_end_next_record %in% list_of_not_LB_SB &
                        pregnancy_end_date + 56 < pregnancy_end_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -314,7 +308,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 11: Y-B 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                        type_of_pregnancy_end %in% c("LB", "SB") &
                        pregnancy_end_date - 310 > pregnancy_start_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -323,14 +317,14 @@ while (D3_gop[,.N]!=0) {
     
     if(thisdatasource == "SNDS"){
       D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                         coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+                         colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                          type_of_pregnancy_end %in% list_of_not_LB_SB &
                          pregnancy_end_date - 168 > pregnancy_start_date_next_record &
                          pregnancy_end_date - gapallowed < record_date_next_record, 
                        `:=`(new_pregnancy_group = 1)]
     }else{
       D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                         coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+                         colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                          type_of_pregnancy_end %in% list_of_not_LB_SB &
                          pregnancy_end_date - 154 > pregnancy_start_date_next_record &
                          pregnancy_end_date - gapallowed < record_date_next_record, 
@@ -344,20 +338,20 @@ while (D3_gop[,.N]!=0) {
     # Rule 12: Y-R
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "4_red" &
+                       colour_rule == "2_yellow" & colour_rule_next_record == "4_red" &
                        meaning_next_record %notin% list_of_meanings_with_specific_maxgap_thisdatasource &
                        (pregnancy_end_date + maxgap < record_date_next_record ), 
                      `:=`(new_pregnancy_group = 1)]
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "4_red" &
+                       colour_rule == "2_yellow" & colour_rule_next_record == "4_red" &
                        meaning_next_record %in% list_of_meanings_with_specific_maxgap_thisdatasource &
                        (pregnancy_end_date + maxgap_specific_meanings < record_date_next_record ), 
                      `:=`(new_pregnancy_group = 1)]
     
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "2_yellow" & coloured_order_next_record == "4_red" &
+                       colour_rule == "2_yellow" & colour_rule_next_record == "4_red" &
                        type_of_pregnancy_end %in% list_of_not_LB_SB &
                        pregnancy_end_date -154 > record_date_next_record, 
                      `:=`(new_pregnancy_group = 1)]
@@ -367,14 +361,14 @@ while (D3_gop[,.N]!=0) {
     # Rule 13: B-B 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "3_blue" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "3_blue" & colour_rule_next_record == "3_blue" &
                        meaning_next_record %notin% list_of_meanings_with_specific_maxgap_thisdatasource & 
                        (pregnancy_start_date - maxgap > record_date_next_record |
                           record_date + gapallowed < pregnancy_start_date_next_record), 
                      `:=`(new_pregnancy_group = 1)]
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "3_blue" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "3_blue" & colour_rule_next_record == "3_blue" &
                        meaning_next_record %in% list_of_meanings_with_specific_maxgap_thisdatasource & 
                        (pregnancy_start_date - maxgap_specific_meanings > record_date_next_record |
                           record_date + gapallowed < pregnancy_start_date_next_record), 
@@ -385,14 +379,14 @@ while (D3_gop[,.N]!=0) {
     # Rule 14: B-R 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "3_blue" & coloured_order_next_record == "4_red" &
+                       colour_rule == "3_blue" & colour_rule_next_record == "4_red" &
                        meaning_next_record %in% list_of_meanings_with_specific_maxgap_thisdatasource &  
                        (pregnancy_start_date - maxgap_specific_meanings > record_date_next_record |
                           record_date + gapallowed < record_date_next_record), 
                      `:=`(new_pregnancy_group = 1)]
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "3_blue" & coloured_order_next_record == "4_red" &
+                       colour_rule == "3_blue" & colour_rule_next_record == "4_red" &
                        meaning_next_record %notin% list_of_meanings_with_specific_maxgap_thisdatasource &  
                        (pregnancy_start_date - maxgap > record_date_next_record |
                           record_date + gapallowed < record_date_next_record), 
@@ -404,14 +398,14 @@ while (D3_gop[,.N]!=0) {
     # Rule 14: B-R 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "4_red" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "4_red" & colour_rule_next_record == "3_blue" &
                        meaning_next_record %in% list_of_meanings_with_specific_maxgap_thisdatasource &  
                        (pregnancy_start_date - maxgap_specific_meanings > record_date_next_record |
                           record_date + gapallowed < record_date_next_record), 
                      `:=`(new_pregnancy_group = 1)]
     
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "4_red" & coloured_order_next_record == "3_blue" &
+                       colour_rule == "4_red" & colour_rule_next_record == "3_blue" &
                        meaning_next_record %notin% list_of_meanings_with_specific_maxgap_thisdatasource &  
                        (pregnancy_start_date - maxgap > record_date_next_record |
                           record_date + gapallowed < record_date_next_record), 
@@ -427,7 +421,7 @@ while (D3_gop[,.N]!=0) {
     # Rule 14: B-R 
     #--------------------------
     D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-                       coloured_order == "4_red" & coloured_order_next_record == "4_red" & 
+                       colour_rule == "4_red" & colour_rule_next_record == "4_red" & 
                        abs(as.integer(record_date - record_date_next_record)) > gapallowed, 
                      `:=`(new_pregnancy_group = 1)]
     
@@ -443,7 +437,7 @@ while (D3_gop[,.N]!=0) {
     #                  `:=`(new_pregnancy_group = 1)]
     # 
     # # dividing green SA e T from inconcistencies
-    # D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & coloured_order == "1_green" &
+    # D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & colour_rule == "1_green" &
     #                    pregnancy_start_date > record_date_next_record, 
     #                  `:=`(new_pregnancy_group = 1)]
     # 
@@ -455,7 +449,7 @@ while (D3_gop[,.N]!=0) {
     #                  `:=`(new_pregnancy_group = 1)]
     # dividing Red
     # D3_gop <- D3_gop[n == 1 & recon == 0 & !is.na(record_date_next_record) & 
-    #                    coloured_order == "4_red" & coloured_order_next_record == "4_red" &
+    #                    colour_rule == "4_red" & colour_rule_next_record == "4_red" &
     #                    pregnancy_end_date < ymd(CDM_SOURCE$recommended_end_date) &
     #                    abs(as.integer(record_date - record_date_next_record)) > gap_allowed_red_record_thisdatasource,
     #                  `:=`(new_pregnancy_group = 1)]
@@ -496,35 +490,40 @@ while (D3_gop[,.N]!=0) {
                         type_of_pregnancy_end != "UNK" & type_of_pregnancy_end_next_record != "UNK" &
                         type_of_pregnancy_end != type_of_pregnancy_end_next_record,
                       `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "TypeDiff:", 
-                                                                toupper(substr(coloured_order, 3, 3)),  
-                                                                toupper(substr(coloured_order_next_record, 3, 3)), "_" ))]
+                                                                toupper(substr(sub("^[^_]*_", "", coloured_order), 1, 1)),  
+                                                                toupper(substr(sub("^[^_]*_", "", coloured_order_next_record), 1, 1)), "_" ))]
     
+    #### Orange - Orange
+    # orange records are ordered from the oldest to the most recent: the oldest record is kept,
+    # the more recent ones (e.g. follow-up visits) are only compared with it
+    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1.5_orange" & colour_rule_next_record == "1.5_orange" &
+                        start_diff == 0 & end_diff == 0,
+                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "OO:concordant_"),
+                           recon = 1)]
+
+    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1.5_orange" & colour_rule_next_record == "1.5_orange" &
+                        start_diff <= threshold,
+                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "OO:SlightlyDiscordantStart_"))]
+
+    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1.5_orange" & colour_rule_next_record == "1.5_orange" &
+                        start_diff > threshold,
+                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "OO:DiscordantStart_"))]
+
+    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1.5_orange" & colour_rule_next_record == "1.5_orange" &
+                        end_diff <= threshold,
+                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "OO:SlightlyDiscordantEnd_"))]
+
+    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1.5_orange" & colour_rule_next_record == "1.5_orange" &
+                        end_diff > threshold,
+                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "OO:DiscordantEnd_"))]
+
     #### Green - Green
-    
-    if (thisdatasource=="DANREG") {
-      
-      list_of_record_date_to_be_excluded = c(
-        list_of_record_date_to_be_excluded, 
-        D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "1_green" &
-                  meaning=="gestational_age_for_nonbirth_pregnancy_end" & meaning_next_record=="gestational_age_for_nonbirth_pregnancy_end", 
-                paste0(person_id, "_", record_date_next_record)]
-      )
-
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "1_green" &
-                          meaning=="gestational_age_for_nonbirth_pregnancy_end" & meaning_next_record=="gestational_age_for_nonbirth_pregnancy_end",
-                        `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GG:OldestKept_")
-                             )]
-
-    }
-    
-    
-    
-    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+    D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                         type_of_pregnancy_end != "LB" & type_of_pregnancy_end_next_record == "LB",
                       `:=`(type_of_pregnancy_end = "LB")]
     
     if(thisdatasource == "VID" | thisdatasource == "RDRU_FISABIO"){
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           start_diff == 0 & end_diff == 0,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, 
                                                                    origin,
@@ -533,7 +532,7 @@ while (D3_gop[,.N]!=0) {
                                                                    "_GG:concordant_"),
                              recon = 1)]
       
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           start_diff <= threshold,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, 
                                                                    origin,
@@ -541,7 +540,7 @@ while (D3_gop[,.N]!=0) {
                                                                    origin_next_record,
                                                                    "_GG:SlightlyDiscordantStart_"))]
       
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           start_diff > threshold,
                         `:=`(algorithm_for_reconciliation =  paste0(algorithm_for_reconciliation, 
                                                                     origin,
@@ -549,7 +548,7 @@ while (D3_gop[,.N]!=0) {
                                                                     origin_next_record, 
                                                                     "_GG:DiscordantStart_"))]
       
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           end_diff <= threshold,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, 
                                                                    origin,
@@ -557,7 +556,7 @@ while (D3_gop[,.N]!=0) {
                                                                    origin_next_record,
                                                                    "_GG:SlightlyDiscordantEnd_"))]
       
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                          end_diff > threshold,
                        `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, 
                                                                   origin,
@@ -565,24 +564,24 @@ while (D3_gop[,.N]!=0) {
                                                                   origin_next_record,
                                                                   "_GG:DiscordantEnd_"))]
     }else{
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           start_diff == 0 & end_diff == 0,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GG:concordant_"),
                              recon = 1)]
       
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           start_diff <= threshold,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GG:SlightlyDiscordantStart_"))]
       
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           start_diff > threshold,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GG:DiscordantStart_"))]
       
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                           end_diff <= threshold,
                         `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GG:SlightlyDiscordantEnd_"))]
       
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "1_green" & 
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "1_green" & 
                          end_diff > threshold,
                        `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GG:DiscordantEnd_"))]
     }
@@ -593,7 +592,7 @@ while (D3_gop[,.N]!=0) {
       
       
       D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & YGrecon == 0 &
-                         coloured_order == "2_yellow" & coloured_order_next_record == "1_green" &
+                         colour_rule == "2_yellow" & colour_rule_next_record == "1_green" &
                          start_diff != 0,
                        `:=`(pregnancy_start_date = pregnancy_start_date_next_record,
                             algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YG:StartUpdated_"),
@@ -604,56 +603,31 @@ while (D3_gop[,.N]!=0) {
     }
     
     #### Green - Yellow
-    if (thisdatasource=="DANREG") {
-      
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "2_yellow" & 
-                          meaning=="gestational_age_for_nonbirth_pregnancy_end" & 
-                          ((record_date==record_date_next_record & type_end_already_updated_from_same_record_date==0)), 
-                        `:=`(type_of_pregnancy_end = type_of_pregnancy_end_next_record,
-                             type_end_already_updated_from_same_record_date = 1,
-                             algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GY:typeUpdated_")
-                        )]
-      
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "2_yellow" & 
-                          meaning=="gestational_age_for_nonbirth_pregnancy_end" & 
-                          type_of_pregnancy_end == "UNF", 
-                        `:=`(type_of_pregnancy_end = type_of_pregnancy_end_next_record,
-                             algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GY:typeUpdated_")
-                        )]
-      
-      D3_gop <- D3_gop[ n == 1 & new_group_next_record != 1 & recon == 0 &  coloured_order == "1_green" & coloured_order_next_record == "2_yellow" & 
-                          meaning=="gestational_age_for_nonbirth_pregnancy_end" & type_of_pregnancy_end_next_record %in% c("LB", "SB"), 
-                        `:=`(pregnancy_end_date=pregnancy_end_date_next_record, 
-                             algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GY:discordantTypeUpdated_")
-                        )]
-      
-    }
-    
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "2_yellow" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "2_yellow" &
                        end_diff == 0,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GY:concordant_"),
                            recon = 1)]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "2_yellow" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "2_yellow" &
                        end_diff <= threshold,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GY:SlightlyDiscordantEnd_"))]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "2_yellow" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "2_yellow" &
                        end_diff > threshold,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GY:DiscordantEnd_"))]
     
     #### Green - Blue
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "3_blue" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "3_blue" &
                        start_diff == 0,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GB:concordant_"),
                            recon = 1)]
     
     if(this_datasource_does_not_modify_PROMPT){
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "3_blue" &
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "3_blue" &
                          start_diff != 0,
                        `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GB:StartNotUpdated_"))]
     }else{
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "3_blue" &
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "3_blue" &
                          start_diff != 0,
                        `:=`( pregnancy_start_date = pregnancy_start_date_next_record,
                              algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GB:StartUpdated_"),
@@ -663,52 +637,52 @@ while (D3_gop[,.N]!=0) {
     
     
     #### Green - Red
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "4_red" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "4_red" &
                        pregnancy_start_date <= record_date_next_record & record_date_next_record <= pregnancy_end_date,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GR:NoInconsistency_"),
                            recon = 1)]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "1_green" & coloured_order_next_record == "4_red" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "1_green" & colour_rule_next_record == "4_red" &
                        !(pregnancy_start_date <= record_date_next_record & record_date_next_record <= pregnancy_end_date),
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "GR:Inconsistency_"))]
     
     #### Yellow - Yellow
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "2_yellow" & 
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "2_yellow" & 
                        end_diff == 0,
                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YY:concordant_"),
                           recon = 1)]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "2_yellow" & 
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "2_yellow" & 
                        end_diff <= threshold,
                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YY:SlightlyDiscordantEnd_"))]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "2_yellow" & 
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "2_yellow" & 
                        end_diff > threshold,
                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YY:DiscordantEnd_"))]
     
     #### Yellow - Blue
     
     if(thisdatasource == "SNDS"){
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                          start_diff == 0 & meaning_start_date != "updated_from_blue_record",
                        `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YB:concordant_"),
                              imputed_start_of_pregnancy = 0,
                              meaning_start_date = "updated_from_blue_record")]
       
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                          start_diff != 0 & meaning_start_date != "updated_from_blue_record",
                        `:=`( pregnancy_start_date = pregnancy_start_date_next_record,
                              algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YB:StartUpdated_"),
                              imputed_start_of_pregnancy = 0,
                              meaning_start_date = "updated_from_blue_record")]
     }else{
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                          start_diff == 0,
                        `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YB:concordant_"),
                              imputed_start_of_pregnancy = 0,
                              meaning_start_date = shift(meaning_start_date, n = i,  fill = "updated_from_blue_record", type=c("lead")))]
       
-      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "3_blue" &
+      D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "3_blue" &
                          start_diff != 0,
                        `:=`( pregnancy_start_date = pregnancy_start_date_next_record,
                              algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YB:StartUpdated_"),
@@ -718,39 +692,39 @@ while (D3_gop[,.N]!=0) {
 
     
     #### Yellow - Red
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "4_red" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "4_red" &
                        pregnancy_start_date <= record_date_next_record & record_date_next_record <= pregnancy_end_date,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YR:NoInconsistency_"),
                            recon = 1)]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "2_yellow" & coloured_order_next_record == "4_red" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "2_yellow" & colour_rule_next_record == "4_red" &
                        !(pregnancy_start_date <= record_date_next_record & record_date_next_record <= pregnancy_end_date),
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "YR:Inconsistency_"))]
     
     #### Blue - Blue
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "3_blue" & coloured_order_next_record == "3_blue" & 
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "3_blue" & colour_rule_next_record == "3_blue" & 
                        start_diff == 0,
                      `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "BB:concordant_"),
                           recon = 1)]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "3_blue" & coloured_order_next_record == "3_blue" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "3_blue" & colour_rule_next_record == "3_blue" &
                        start_diff != 0,
                      `:=`( pregnancy_start_date = pregnancy_start_date_next_record,
                            algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "BB:StartUpdated_"),
                            meaning_start_date = shift(meaning_start_date, n = i,  fill = "updated_from_blue_record", type=c("lead")))]
     
     #### Blue - Red
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "3_blue" & coloured_order_next_record == "4_red" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "3_blue" & colour_rule_next_record == "4_red" &
                        pregnancy_start_date <= record_date_next_record & record_date_next_record <= pregnancy_end_date,
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "BR:NoInconsistency_"),
                            recon = 1)]
     
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "3_blue" & coloured_order_next_record == "4_red" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "3_blue" & colour_rule_next_record == "4_red" &
                        !(pregnancy_start_date <= record_date_next_record & record_date_next_record <= pregnancy_end_date),
                      `:=`( algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "BR:Inconsistency_"))]
     
     #### Red - Blue
-    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "4_red" & coloured_order_next_record == "3_blue" &
+    D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "4_red" & colour_rule_next_record == "3_blue" &
                        start_diff == 0,
                      `:=`( pregnancy_start_date = pregnancy_start_date_next_record,
                            algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "RB:StartUpdated_"),
@@ -770,12 +744,12 @@ while (D3_gop[,.N]!=0) {
     
 
     # #### Red - Red
-    # D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "4_red" & coloured_order_next_record == "4_red" & 
+    # D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "4_red" & colour_rule_next_record == "4_red" & 
     #                    start_diff == 0,
     #                  `:=`(algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "RR:concordant_"),
     #                       recon = 1)]
     # 
-    # D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & coloured_order == "4_red" & coloured_order_next_record == "4_red" &
+    # D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & colour_rule == "4_red" & colour_rule_next_record == "4_red" &
     #                    start_diff != 0,
     #                  `:=`( pregnancy_start_date = pregnancy_start_date_next_record,
     #                        algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "RR:StartUpdated_"))]
@@ -792,18 +766,96 @@ while (D3_gop[,.N]!=0) {
     D3_gop <- D3_gop[, number_of_records_in_the_group := max(n), by = "pers_group_id"]
   }
 }
-D3_gop <- rbindlist(list_of_D3_gop)
+
+  return(rbindlist(list_of_D3_gop))
+}
+
+
+there_are_orange_records <- D3_gop[coloured_order == "1.5_orange", .N] > 0
+
+#-------------------------------------------------------------------------------
+# Phase A: orange records are reconciled only among themselves
+#-------------------------------------------------------------------------------
+# Orange records are reconciled from the oldest to the most recent.
+# Each orange group resulting from phase A is represented in phase B by its 
+# principal record (n == 1); the records absorbed in phase A (n > 1) are kept 
+# aside and, after phase B, they are attached to the final pregnancy of their 
+# principal record.
+
+if (there_are_orange_records) {
+  
+  D3_orange <- D3_gop[coloured_order == "1.5_orange"]
+  D3_gop <- D3_gop[coloured_order != "1.5_orange"]
+  
+  D3_orange[, pers_group_id := paste0(person_id, "_GA")]
+  D3_orange <- D3_orange[order(pers_group_id, record_date, order_quality)]
+  D3_orange[, n := seq_along(.I), by = "pers_group_id"]
+  D3_orange[, number_of_records_in_the_group := max(n), by = "pers_group_id"]
+  
+  cat("Phase A: reconciliation of orange records")
+  D3_orange <- reconcile_groups_of_records(D3_orange)
+  
+  D3_orange[, orange_group_id := pers_group_id]
+  D3_orange_absorbed <- D3_orange[n != 1]
+  D3_orange <- D3_orange[n == 1]
+  
+  # principal orange records go back to the group of the person, treated as 
+  # green by the rules of phase B
+  D3_orange[, `:=`(pers_group_id = person_id, 
+                   colour_rule = "1_green")]
+  
+  D3_gop <- rbind(D3_gop, D3_orange, fill = TRUE)
+  D3_gop <- D3_gop[order(pers_group_id, order_quality, -record_date)]
+  D3_gop[, n := seq_along(.I), by = "pers_group_id"]
+  D3_gop[, number_of_records_in_the_group := max(n), by = "pers_group_id"]
+  
+  rm(D3_orange)
+}
+
+#-------------------------------------------------------------------------------
+# Phase B: all the records of the person (orange principal records included)
+#-------------------------------------------------------------------------------
+cat("Phase B: reconciliation of all the records")
+D3_gop <- reconcile_groups_of_records(D3_gop)
+
+# records absorbed in phase A are attached to the final pregnancy of their 
+# principal record
+if (there_are_orange_records) {
+  
+  final_group_of_orange <- D3_gop[!is.na(orange_group_id), .(orange_group_id, 
+                                           pers_group_id_final = pers_group_id)]
+  
+  D3_orange_absorbed <- merge(D3_orange_absorbed, final_group_of_orange, 
+                              by = "orange_group_id")
+  D3_orange_absorbed[, `:=`(pers_group_id = pers_group_id_final,
+                            absorbed_orange = 1)]
+  D3_orange_absorbed[, pers_group_id_final := NULL]
+
+  D3_gop <- rbind(D3_gop, D3_orange_absorbed, fill = TRUE)
+
+  D3_gop[, order_within_group := fifelse(absorbed_orange == 1, 
+                                         as.numeric(record_date), as.numeric(n))]
+  D3_gop <- D3_gop[order(pers_group_id, absorbed_orange, order_within_group)]
+  D3_gop[, n := seq_along(.I), by = "pers_group_id"]
+  D3_gop[, order_within_group := NULL]
+  
+  rm(D3_orange_absorbed, final_group_of_orange)
+}
 
 # create variable for D3_included
-D3_gop <- D3_gop[, number_of_records_in_the_group := max(n), by = "pers_group_id"]
+# (orange records absorbed in phase A are not counted)
+D3_gop <- D3_gop[, number_of_records_in_the_group := sum(absorbed_orange == 0), 
+                 by = "pers_group_id"]
 
 # meaning not implying pregnancy
-D3_gop <- D3_gop[meaning_start_date %in% meaning_start_not_implying_pregnancy, MNIP:=1]
+D3_gop <- D3_gop[meaning_start_date %in% meaning_start_not_implying_pregnancy, 
+                 MNIP:=1]
 D3_gop <- D3_gop[is.na(MNIP), MNIP:=0]
 D3_gop <- D3_gop[,MNIP_sum:=sum(MNIP), by="pers_group_id"]
 
 D3_groups_of_pregnancies_MNIP <- D3_gop[MNIP_sum == number_of_records_in_the_group,]
-save(D3_groups_of_pregnancies_MNIP, file=paste0(thisdiroutput,"D3_groups_of_pregnancies_MNIP.RData"))
+save(D3_groups_of_pregnancies_MNIP, file=paste0(thisdiroutput,
+                                         "D3_groups_of_pregnancies_MNIP.RData"))
 
 D3_gop <- D3_gop[MNIP_sum!=number_of_records_in_the_group,]
 
@@ -859,7 +911,8 @@ D3_groups_of_pregnancies_reconciled_before_predict <- D3_gop[, .(person_id,
                                                               CONCEPTSET,
                                                               ITEMSETS,
                                                               coloured_order,
-                                                              pers_group_id, 
+                                                              absorbed_orange,
+                                                              pers_group_id,
                                                               number_of_records_in_the_group,
                                                               number_green,                      
                                                               number_yellow,
