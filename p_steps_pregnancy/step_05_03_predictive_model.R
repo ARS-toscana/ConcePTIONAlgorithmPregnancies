@@ -6,9 +6,9 @@ load(paste0(dirtemp,"D3_groups_of_pregnancies_reconciled_before_predict.RData"))
 
 D3_group_model <- D3_groups_of_pregnancies_reconciled_before_predict
 
-# orange records absorbed in phase A of step_05_02 (follow-up records of the same orange episode, often
-# recorded after the real end of pregnancy) are kept only for traceability: they are set aside here, are not
-# used in this step (dates of oldest/most recent record, model, ...) and are added back to D3_group_model at the end
+# orange records reconciled in phase A of step_05_02 are kept only for 
+# traceability: they are set aside here, are not used in this step, and are 
+# added back to D3_group_model at the end
 if (!"absorbed_orange" %in% names(D3_group_model)) D3_group_model[, absorbed_orange := 0]
 D3_group_absorbed_orange <- D3_group_model[absorbed_orange == 1]
 D3_group_model <- D3_group_model[absorbed_orange == 0]
