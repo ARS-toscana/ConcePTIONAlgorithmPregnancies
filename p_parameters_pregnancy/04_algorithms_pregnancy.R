@@ -105,13 +105,15 @@ list_of_primary_meaning_more_reliable <- c("emergency_hospital_contact_primary",
                                            "diagnosis_from_hospital_without_patient_contact_primary")
 
 
-# Orange records (see step_05_01 and step_05_02)
-# In some data sources (DANREG) the same source record is split by the ETL in two records with the same record_date:
-#   - a diagnosis (EVENTS -> CONCEPTSETS stream) with a SA/T code
-#   - the gestational age (MEDICAL_OBSERVATIONS -> ITEMSETS stream)
-# The pair is fused into a single orange record: start of pregnancy not imputed (gestational age available),
-# end of pregnancy not certain (follow-up visits repeat the same diagnosis and gestational age after the real end).
-# Orange quality is between green and yellow. Records of the pair that remain unpaired are dropped.
+# Orange records
+
+# They contain length (gestational age available) and may have pregnancy_end 
+# occurring after the real pregnancy_end (follow-up visits repeat the same 
+# diagnosis and gestational age after the real end);
+# Differently from yellow records, for orange records the end is not sure.
+# Orange records identified using semantic (type_of_end_orange_records), meaning
+# (list_of_meanings_orange_records), and record date.
+
 datasource_with_orange_records <- c("DANREG")
 this_datasource_has_orange_records <- ifelse(thisdatasource %in% datasource_with_orange_records, TRUE, FALSE)
 
