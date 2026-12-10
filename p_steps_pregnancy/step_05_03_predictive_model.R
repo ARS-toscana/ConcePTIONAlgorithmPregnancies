@@ -6,6 +6,13 @@ load(paste0(dirtemp,"D3_groups_of_pregnancies_reconciled_before_predict.RData"))
 
 D3_group_model <- D3_groups_of_pregnancies_reconciled_before_predict
 
+# orange records absorbed in phase A of step_05_02 (follow-up records of the same orange episode, often
+# recorded after the real end of pregnancy) are kept only for traceability: they are set aside here, are not
+# used in this step (dates of oldest/most recent record, model, ...) and are added back to D3_group_model at the end
+if (!"absorbed_orange" %in% names(D3_group_model)) D3_group_model[, absorbed_orange := 0]
+D3_group_absorbed_orange <- D3_group_model[absorbed_orange == 1]
+D3_group_model <- D3_group_model[absorbed_orange == 0]
+
 D3_group_model[, highest_quality := "Z"]
 D3_group_model[n==1, highest_quality := coloured_order]
 D3_group_model[, highest_quality := min(highest_quality), pregnancy_id]
@@ -832,6 +839,13 @@ if(this_datasource_does_not_modify_PROMPT){
   }
 }
 
+#--------------------------------------------------
+# adding back the orange records absorbed in 05_02
+#--------------------------------------------------
+D3_group_absorbed_orange[, record_id := paste0(pregnancy_id, "_record_", n)]
+D3_group_model <- rbindlist(list(D3_group_model, D3_group_absorbed_orange), use.names = TRUE, fill = TRUE)
+D3_group_model <- D3_group_model[order(pregnancy_id, n)]
+
 #--------------
 # Saving and rm
 #--------------
@@ -839,7 +853,8 @@ save(D3_group_model, file=paste0(dirtemp,"D3_group_model.RData"))
 save(D3_pregnancy_model, file=paste0(dirtemp,"D3_pregnancy_model.RData"))
 
 suppressWarnings(rm(D3_group_model,
-                    D3_pregnancy_model, 
+                    D3_group_absorbed_orange,
+                    D3_pregnancy_model,
                     D3_LOSTFU, 
                     DT_red_yellow,
                     DT_green_blue, 
