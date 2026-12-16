@@ -55,7 +55,7 @@ launch_step("/p_steps/step_01_3_T2.2_population_description.R")
 launch_step("/p_steps_pregnancy/step_01_01_T2.1_create_prompt_datasets.R")
 launch_step("/p_steps_pregnancy/step_01_02_T2.1_create_itemsets_datasets.R")
 launch_step("/p_steps_pregnancy/step_01_03_T2.1_create_conceptset_datasets.R")
-launch_step("/p_steps_pregnancy/step_01_04_T2.1_create_conceptset_datasets.R")
+#launch_step("/p_steps_pregnancy/step_01_04_T2.1_create_conceptset_datasets.R")
 
 
 # 02 CREATE PREGNANCIES 
