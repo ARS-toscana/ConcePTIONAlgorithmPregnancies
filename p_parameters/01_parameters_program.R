@@ -112,6 +112,7 @@ source(paste0(dirmacro,"RecoverAllRecordsOfAPregnanciesList.R"))
 source(paste0(dirmacro,"list_of_list_to_df.R"))
 source(paste0(dirmacro,"df_to_list_of_list.R"))
 source(paste0(dirmacro,"CompareListsOfCodes.R"))
+source(file.path(dirmacro,"launch_step.R"))
 
 `%notin%` <- Negate(`%in%`)
 
