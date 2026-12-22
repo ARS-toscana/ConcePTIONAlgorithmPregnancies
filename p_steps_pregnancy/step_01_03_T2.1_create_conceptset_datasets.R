@@ -32,7 +32,9 @@ if(this_datasource_has_conceptsets){
   ### Creating visit occurrence id if missing
   for (concept in concept_set_pregnancy) {
     
-    load(paste0(dirtemp, concept, ".RData"))
+    # load(paste0(dirtemp, concept, ".RData"))
+    assign(concept, as.data.table(as.data.frame(
+      polars::pl$read_parquet(paste0(dirtemp, concept, ".parquet")))))
     
     #descendant_concept <- paste0("descendant_", concept)
     
