@@ -3,42 +3,43 @@
 #-------------------------------------------
 
 # 1. datasources with EUROCAT
-datasources_with_EUROCAT <- c("SAIL Databank","ATS") 
+datasources_with_EUROCAT <- c("SAIL Databank","ValPadana_LHU_IT") 
 thisdatasource_has_EUROCAT <- ifelse(thisdatasource %in% datasources_with_EUROCAT,TRUE,FALSE)
 
 # 2. datasources with itemsets stream from medical observation
 datasource_with_itemsets_stream_from_medical_obs <- c("BIFAP","PHARMO","EpiChron","HSD","SNDS","DANREG") 
 this_datasource_has_itemsets_stream_from_medical_obs <- ifelse(thisdatasource %in% datasource_with_itemsets_stream_from_medical_obs,TRUE,FALSE) 
+
 # 3. datasources with prompt
-datasource_with_prompt <- c("TEST","ARS","PHARMO","UOSL","CPRD","GePaRD","EpiChron","SIDIAP","SAIL Databank","EFEMERIS", "POMME",  "DANREG" ,"KI", "THL", "FERR", "RDRU_FISABIO", "CASERTA", "ATS") 
+datasource_with_prompt <- c("TEST","ARS","PHARMO","UOSL","CPRD","GePaRD","EpiChron","SIDIAP","SAIL Databank","EFEMERIS", "POMME",  "DANREG" ,"KI", "THL", "FERR", "RDRU_FISABIO", "CASERTA", "ValPadana_LHU_IT", "FinReg") 
 this_datasource_has_prompt <- ifelse(thisdatasource %in% datasource_with_prompt,TRUE,FALSE) 
 
 # 4. datasource with VISIT_OCCURRENCE prompt
-datasource_with_visit_occurrence_prompt <- c("TO_ADD","TEST","ARS","EpiChron") 
+datasource_with_visit_occurrence_prompt <- c("TO_ADD","TEST","ARS","EpiChron","FinReg") 
 this_datasource_has_visit_occurrence_prompt <- ifelse(thisdatasource %in% datasource_with_visit_occurrence_prompt,TRUE,FALSE) 
 
 # 5. datasource with procedures
-datasource_with_procedures <- c("TO_ADD","TEST","ARS","VID", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "PHARMO", "ATS") 
+datasource_with_procedures <- c("TO_ADD","TEST","ARS","VID", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "PHARMO", "ValPadana_LHU_IT", "FinReg") 
 this_datasource_has_procedures <- ifelse(thisdatasource %in% datasource_with_procedures,TRUE,FALSE) 
 
 # 6 .datasource with specific PROCEDURES
-datasource_with_specific_procedures <- c("TO_ADD","TEST","ARS","ATS", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "PHARMO", "UOSL","THL")
+datasource_with_specific_procedures <- c("TO_ADD","TEST","ARS","ValPadana_LHU_IT", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "PHARMO", "UOSL","THL", "FinReg")
 
 this_datasource_has_specific_procedures <- ifelse(thisdatasource %in% datasource_with_specific_procedures,TRUE,FALSE) 
 # 7. datasource with CONCEPTSETS
-datasource_with_conceptsets <- c("TO_ADD","TEST","VID", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "SAIL Databank", "PHARMO", "UOSL","CPRD","SIDIAP", "DANREG" ,"KI", "ARS" , "FERR", "ATS")
+datasource_with_conceptsets <- c("TO_ADD","TEST","VID", "BIFAP", "CASERTA","SNDS","GePaRD","EpiChron","HSD", "SAIL Databank", "PHARMO", "UOSL","CPRD","SIDIAP", "DANREG" ,"KI", "ARS" , "FERR", "ValPadana_LHU_IT", "FinReg")
 this_datasource_has_conceptsets <- ifelse(thisdatasource %in% datasource_with_conceptsets,TRUE,FALSE) 
 
 # 8. datasource with person rel table
-datasource_with_person_rel_table <- c("EFEMERIS", "POMME",  "THL", "ARS", "FERR", "UOSL", "SAIL Databank", "RDRU_FISABIO", "DANREG", "SIDIAP","SNDS", "ATS") 
+datasource_with_person_rel_table <- c("EFEMERIS", "POMME",  "THL", "ARS", "FERR", "UOSL", "SAIL Databank", "RDRU_FISABIO", "DANREG", "SIDIAP","SNDS", "ValPadana_LHU_IT", "FinReg") 
 this_datasource_has_person_rel_table <- ifelse(thisdatasource %in% datasource_with_person_rel_table, TRUE, FALSE)
 
 # 9. datasource with prompt with child person_id
-datasource_with_prompt_child <- c("EFEMERIS","POMME","THL", "FERR", "RDRU_FISABIO", "DANREG") 
+datasource_with_prompt_child <- c("EFEMERIS","POMME","THL", "FERR", "RDRU_FISABIO", "DANREG", "FinReg") 
 this_datasource_has_prompt_child <- ifelse(thisdatasource %in% datasource_with_prompt_child, TRUE, FALSE)
 
 # 10. datasource with related_id corresponding to child
-datasource_with_related_id_correspondig_to_child <- c("THL", "ATS")
+datasource_with_related_id_correspondig_to_child <- c("THL", "ValPadana_LHU_IT", "FinReg")
 this_datasource_has_related_id_correspondig_to_child <- ifelse(thisdatasource %in% datasource_with_related_id_correspondig_to_child, TRUE, FALSE) 
 
 
@@ -83,7 +84,7 @@ if(this_datasource_has_prompt_child){
 #-----------------------------------------
 
 # datasources for which pregnancies consisting only of red records end on the date of the most recent record
-datasources_that_end_red_pregnancies <- c("TO_ADD", "ARS", "FERR", "DANREG") #@ use "TO_ADD" as example
+datasources_that_end_red_pregnancies <- c("TO_ADD", "ARS", "FERR", "DANREG", "FinReg") #@ use "TO_ADD" as example
 this_datasource_ends_red_pregnancies  <- ifelse(thisdatasource %in% datasources_that_end_red_pregnancies,TRUE,FALSE) 
 
 # datasources that do not use predictive model to estimate start of pregnancies
