@@ -1,11 +1,11 @@
-#------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------
 # ConcePTION_Algorithm_Pregnancies script
 #
-# v6 - 13 01 2025
-# authors: Claudia Bartolini, Rosa Gini, Giorgio Limoncella, Olga Paoletti, Davide Messina
+# v7.1.1 - 21 12 2026
+# authors: Claudia Bartolini, Rosa Gini, Giorgio Limoncella, Olga Paoletti, Davide Messina, Sabrina Giometto 
 # 
 # link: https://github.com/ARS-toscana/ConcePTIONAlgorithmPregnancies
-#------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------
 
 
 
