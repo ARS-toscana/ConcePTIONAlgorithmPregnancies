@@ -93,22 +93,6 @@ library(readxl)
 if (!require("openxlsx")) install.packages("openxlsx")
 library(openxlsx)
 
-if(thisdatasource=="FinReg") {
-
-  # install polars v1.5.0 for Linux
-  dir <- paste0(thisdir, "/p_macro/polars")
-  untar(file.path(dir, "libr_polars-1.5.0-rc.2-x86_64-unknown-linux-gnu.tar.gz"), exdir = dir)
-  file.exists(file.path(dir, "libr_polars.a"))
-  
-  Sys.setenv(
-    LIBR_POLARS_BUILD = "false",
-    LIBR_POLARS_PATH = file.path(dir, "libr_polars.a")
-  )
-  
-  install.packages("rlang")
-  install.packages(file.path(dir, "r-polars-1.5.0.tar.gz"), repos = NULL, type = "source")
-}
-
 ###################################################################
 # LOAD MACRO and FUNCTIONS
 ###################################################################
@@ -193,6 +177,23 @@ thisdatasource_has_prescriptions <- ifelse(thisdatasource %in% datasources_presc
 # datasources with PERSON_RELATIONSHIP
 par_date <- vector(mode="list")
 par_date[["DANREG"]] <- as.Date("2025-12-31")
+
+# install polars v1.5.0 for Linux
+if(thisdatasource=="FinReg") {
+  
+  dir <- paste0(thisdir, "/p_macro/polars")
+  untar(file.path(dir, "libr_polars-1.5.0-rc.2-x86_64-unknown-linux-gnu.tar.gz"), exdir = dir)
+  file.exists(file.path(dir, "libr_polars.a"))
+  
+  Sys.setenv(
+    LIBR_POLARS_BUILD = "false",
+    LIBR_POLARS_PATH = file.path(dir, "libr_polars.a")
+  )
+  
+  install.packages("rlang")
+  install.packages(file.path(dir, "r-polars-1.5.0.tar.gz"), repos = NULL, type = "source")
+}
+
 
 #############################################
 #SAVE METADATA TO direxp
