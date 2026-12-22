@@ -2,6 +2,9 @@
 ################################# PROCEDURE CODES #####################################
 #######################################################################################
 
+# Blair Rajamaki Update 22 Oct 2026 FinReg: added procedure codes based on (SPAT and NOMESCO codes) for the appropriate concept_set_pregnancy categories
+# Procedure codes for specific exams/tests (e.g. amniocentesis) were added to 03_conceptsets_FinReg.R
+
 #Thom Lysen Update 23 Aug 24 PHARMO: added codes for ectopic pregnancy, termination and live birth, for ZA and CBV coding systems.
 #These codes were not used in/complement the 03_conceptsets_PHARMO script
 #Codes were not yet confirmed by ARS (eg LB codes also contain codes for multiplet pregnancy that may be used elsewhere)
@@ -37,6 +40,8 @@ concept_set_codes_pregnancy[["procedures_end_UNK"]][["READ"]] <- c()
 concept_set_codes_pregnancy[["procedures_end_UNK"]][["ICPC2P"]] <- c()
 concept_set_codes_pregnancy[["procedures_end_UNK"]][["SNOMED"]] <- c()
 concept_set_codes_pregnancy[["procedures_end_UNK"]][["ICD10ES"]] <- c("10E0XZZ","10D07Z3","10D07Z4","10D07Z5","10S07ZZ","10D07Z6","10D07Z8","10D00Z0","10D00Z1","10D00Z2","10907ZC","10907ZD","10D07Z7") # based on FISABIO's input
+concept_set_codes_pregnancy[["procedures_end_UNK"]][["NCMPNCSPNCRP"]] <- c("MA", 	"MA_", 	"MAW", 	"MAW96", 	"MAW97", 	"MAW98", 	"MB", 	"MB_", 	"MBA", 	"MBA00", 	"MBA03", 	"MBA04", 	"MBA05", 	"MBA10", 	"MBA20", 	"MBA30", 	"MBA40", 	"MBA96", 	"MBB", 	"MBB00", 	"MBB10", 	"MBB30", 	"MBB96", 	"MBC", 	"MBC00", 	"MBC10", 	"MBC20", 	"MBC30", 	"MBC33", 	"MBC40", 	"MBC90", 	"MBC96", 	"MBW", 	"MBW96", 	"MB2AA", 	"MB2AD", 	"MB2C3", 	"MB9AA", 	"MB9AD", 	"MB9AG", 	"MC", 	"MCA", 	"MCA00", 	"MCA10", 	"MCA20", 	"MCA30", 	"MCA33", 	"MCA96", 	"MCC", 	"MCC00", 	"MCW", 	"MCW00", 	"MCW96", 	"MW", 	"MWA00", 	"MWC00", 	"MWE00", 	"MWW96", 	"MX", 	"OAA12", 	"TMW99") 
+
 
 # procedure termination in various coding system
 concept_set_codes_pregnancy[["procedures_termination"]][["ICD9PROC"]] <- c("69.51", "74.91", "75.0", "69.01") 
@@ -45,6 +50,8 @@ concept_set_codes_pregnancy[["procedures_termination"]][["READ"]] <- c()
 concept_set_codes_pregnancy[["procedures_termination"]][["ICPC2P"]] <- c()
 concept_set_codes_pregnancy[["procedures_termination"]][["SNOMED"]] <- c()
 concept_set_codes_pregnancy[["procedures_termination"]][["ICD10ES"]] <- c("10A00ZZ","10A03ZZ","10A04ZZ","10A07Z6","10A07ZW","10A07ZX","10A07ZZ","10A08ZZ","10D18ZZ","10D17ZZ","10D17Z9","10D18Z9") # based on FISABIO's input
+concept_set_codes_pregnancy[["procedures_termination"]][["NCMPNCSPNCRP"]] <- c("SPAT1185","SPAT1372","LCH","LCH00","LCH03","LCH10","LCH11","LCH13","LCH15","LCH20","LCH25","LCH30","LCH96") 
+
 
 #PHARMO-added codes for Termination of pregnancy
 #ZA
@@ -89,6 +96,8 @@ concept_set_codes_pregnancy[["procedures_ectopic"]][["READ"]] <- c()
 concept_set_codes_pregnancy[["procedures_ectopic"]][["ICPC2P"]] <- c()
 concept_set_codes_pregnancy[["procedures_ectopic"]][["SNOMED"]] <- c()
 concept_set_codes_pregnancy[["procedures_ectopic"]][["ICD10ES"]] <- c("10T20ZZ","10T23ZZ","10T24ZZ","10T28ZZ","10D20ZZ","10D24ZZ","10D27ZZ","10D28ZZ") # based on FISABIO's input
+concept_set_codes_pregnancy[["procedures_ectopic"]][["NCMPNCSPNCRP"]] <- c("LBC","LBC00","LBC03","LBC07","LBC08","LBC10","LBC11","LBC20","LBC21","LBC96","LBC97","LBC98","MCB","MCB00","MBA20","MAG","MBA30","MAG00") 	
+
 
 #PHARMO codes for Ectopic pregnancy
 #CBV
@@ -105,6 +114,8 @@ concept_set_codes_pregnancy[["procedures_ongoing"]][["READ"]] <- c()
 concept_set_codes_pregnancy[["procedures_ongoing"]][["ICPC2P"]] <- c()
 concept_set_codes_pregnancy[["procedures_ongoing"]][["SNOMED"]] <- c()
 concept_set_codes_pregnancy[["procedures_ongoing"]][["ICD10ES"]] <- c("10900Z9","10900ZB","10903Z9","10903ZA","10903ZB","10904Z9","10904ZB","10907Z9","10907ZA","10907ZB","10908Z9","10908ZA","BY30Y0Z","BY30ZZZ","BY31Y0Z","BY31YZZ","BY31ZZZ","BY32ZZZ","BY47ZZZ","BY48ZZZ","BY49ZZZ","BY4BZZZ","BY4CZZZ","BY4DZZZ","BY4FZZZ","BY4GZZZ","BY36ZZZ","4A0H7CZ","4A0H7FZ","4A0H7HZ","4A0HX4Z","4A0HXCZ","4A0HXFZ","4A0JXBZ","10J07ZZ","10S0XZZ","10Q04ZY","10903ZU","10H073Z","10J18ZZ","10H07YZ","10904ZC","10Q04YF","10J0XZZ","10904ZU","10903ZC","10J08ZZ","10J28ZZ","10J20ZZ","10Q07ZR","10907ZU","10900ZU","10J17ZZ","10J1XZZ","10908ZU","10P07YZ","10J00ZZ","10904ZD","10908ZC","10P073Z","10J04ZZ","10Q08ZJ")
+concept_set_codes_pregnancy[["procedures_ongoing"]][["NCMPNCSPNCRP"]] <- c("SPAT1175","SPAT1176","SPAT1187","SPAT1188","SPAT1189","SPAT1196","SPAT1357","SPAT1371","SPAT1373","SPAT1374","SPAT1375","SPAT1376","SPAT1379","FM1NE","FM1QE","MAA","MAA00","MAA03","MAA06","MAA10","MAA20","MAA22","MAA30","MAA32","MAA34","MAA40","MAA43","MAA51","MAA54","MAA80","MAA96","MAA98","MAB","MAB00","MAB03","MAB10","MAB20","MAC","MAC00","MAC01","MAC02","MAC10","MAC40","MAC41","MAC96","MAC98","MAC99","MAJ","MAJ00","MAJ10","MA1AE","MA_2","MA2AA","MA2AE","MA2AG","MA2AM","MA2BG","MA2CG","MA2CM","MA2DE","MA2HE","MA2JE","MA2XE","MA_3","MA3AE","MA4AE","MA4AT","MA4D3","MA5AE","MA6AE","OAA11") 
+
 
 # procedures livebirth in various coding system
 concept_set_codes_pregnancy[["procedures_livebirth"]][["ICD9PROC"]] <- c()
@@ -417,7 +428,7 @@ if(!this_datasource_has_procedures) {
   concept_set_codes_pregnancy_datasource <- vector(mode="list")
   
   concept_sets_of_pregnancy_procedure <- c("fetal_nuchal_translucency", "amniocentesis","Chorionic_Villus_Sampling","others")  
-  coding_system_of_pregnancy_procedure <- c("ITA_procedures_coding_system", "ICD9PROC", "ICD10", "NABM", "CCAM", "ZA_procedure_code", "CBV_procedure_code")
+  coding_system_of_pregnancy_procedure <- c("ITA_procedures_coding_system", "ICD9PROC", "ICD10", "NABM", "CCAM", "ZA_procedure_code", "CBV_procedure_code", "NCMPNCSPNCRP") # BR: added NOMESCO/SPAT vocab
   concept_sets_of_pregnancy_procedure_not_in_pregnancy <- c("gestational_diabetes")
   
   
