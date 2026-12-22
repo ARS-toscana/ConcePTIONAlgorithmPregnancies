@@ -194,6 +194,7 @@ if(thisdatasource=="FinReg") {
   install.packages(file.path(dir, "r-polars-1.5.0.tar.gz"), repos = NULL, type = "source")
 }
 
+library(polars)
 
 #############################################
 #SAVE METADATA TO direxp
