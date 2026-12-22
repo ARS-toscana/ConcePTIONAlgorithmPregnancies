@@ -93,19 +93,21 @@ library(readxl)
 if (!require("openxlsx")) install.packages("openxlsx")
 library(openxlsx)
 
-# install polars v1.5.0 for Linux
-dir <- paste0(thisdir, "/p_macro/polars")
-untar(file.path(dir, "libr_polars-1.5.0-rc.2-x86_64-unknown-linux-gnu.tar.gz"), exdir = dir)
-file.exists(file.path(dir, "libr_polars.a"))
+if(thisdatasource=="FinReg") {
 
-Sys.setenv(
-  LIBR_POLARS_BUILD = "false",
-  LIBR_POLARS_PATH = file.path(dir, "libr_polars.a")
-)
-
-install.packages("rlang")
-install.packages(file.path(dir, "r-polars-1.5.0.tar.gz"), repos = NULL, type = "source")
-
+  # install polars v1.5.0 for Linux
+  dir <- paste0(thisdir, "/p_macro/polars")
+  untar(file.path(dir, "libr_polars-1.5.0-rc.2-x86_64-unknown-linux-gnu.tar.gz"), exdir = dir)
+  file.exists(file.path(dir, "libr_polars.a"))
+  
+  Sys.setenv(
+    LIBR_POLARS_BUILD = "false",
+    LIBR_POLARS_PATH = file.path(dir, "libr_polars.a")
+  )
+  
+  install.packages("rlang")
+  install.packages(file.path(dir, "r-polars-1.5.0.tar.gz"), repos = NULL, type = "source")
+}
 
 ###################################################################
 # LOAD MACRO and FUNCTIONS
