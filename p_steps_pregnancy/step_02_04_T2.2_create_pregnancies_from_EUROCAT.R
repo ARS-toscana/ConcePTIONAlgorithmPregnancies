@@ -14,7 +14,7 @@ if(thisdatasource_has_EUROCAT){
   
   if (dim(D3_EUROCAT)[1]!=0){
     
-    if(thisdatasource == "ATS"){
+    if(thisdatasource == "ValPadana_LHU_IT"){
       D3_EUROCAT_intermediate<-D3_EUROCAT[,.(person_id_mother,birthdate,gestlength,type,survey_id)]
       suppressWarnings(D3_EUROCAT_intermediate[,birth_date:=ymd(birthdate)])
     }else{

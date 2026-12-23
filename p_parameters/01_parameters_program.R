@@ -177,6 +177,7 @@ thisdatasource_has_prescriptions <- ifelse(thisdatasource %in% datasources_presc
 # datasources with PERSON_RELATIONSHIP
 par_date <- vector(mode="list")
 par_date[["DANREG"]] <- as.Date("2025-12-31")
+par_date[["UOSL"]] <- study_end
 
 # install polars v1.5.0 for Linux
 if(thisdatasource=="FinReg") {

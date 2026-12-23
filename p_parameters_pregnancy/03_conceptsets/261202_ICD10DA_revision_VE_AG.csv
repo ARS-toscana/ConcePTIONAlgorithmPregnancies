@@ -1,0 +1,25 @@
+event_abbreviation,Decision,Comment for DANREG
+AtTermBUNSP,Not relevant in DK,All pregnancies ending in a delivery of a liveborn (any gestational age) or a stillborn (week 22 onwards) child gets recorded in the medical birth registry. Therefore this code is not relevant in DK.
+BirthNarrowBUNSP,Not relevant in DK,All pregnancies ending in a delivery of a liveborn (any gestational age) or a stillborn (week 22 onwards) child gets recorded in the medical birth registry. Therefore this code is not relevant in DK.
+BirthPossible3,Not relevant in DK,"Once delivery has begun, we assume that most of the births will be in the birth registry. Therefore this code is not relevant in DK."
+BLEEDING,Reviewed,"Potentially relevant but only for pregnancies that are ongoing and therefore have not (yet) been captured in the medical birth registry. Please note that assumptions about pregnancy start date may be different for early and  late bleeding. The codelist has codes for early pregnancy bleeding, bleeding after 22 weeks of gestation and antepartum bleeding. "
+EctopicPregnancy,Reviewed,
+ELECTTERM,Reviewed,"In Denmark comes with gestational age recorded, which should be used before default imputation. Several listed codes are now legacy codes, but should still be included to find historical records. 
+"
+EndUnspecified,Not relevant in Denmark,Concepts here are covered by other codelists that are relevant in Denmark
+FGR,Reviewed,"Potentially relevant but only for pregnancies that are ongoing and therefore have not (yet) been captured in the medical birth registry, i.e., pregnancies ongoing at the time of data extraction"
+GESTDIAB,Reviewed,"Potentially relevant but only for pregnancies that are ongoing and therefore have not (yet) been captured in the medical birth registry, i.e., pregnancies ongoing at the time of data extraction"
+MolarPregnancy,Reviewed,
+OngoingPregnancy7,"Not relevant as a code list, but should be ETLd differently","Not applicable Denmark. For the future we should consider including records of ultrasound examination records and GP early pregnancy visits, all of which carry estimations of gestational age. Those should be ETL’d differently than events-based codelists, as they are not based on diagnosis codes."
+PREECLAMP,Reviewed,"Potentially relevant but only for pregnancies that are ongoing and therefore have not (yet) been captured in the medical birth registry, i.e., pregnancies ongoing at the time of data extraction.
+
+As I mentioned before, it is perplexing why this codelist is restricted to preeclampsia and does not include other pregnancy hypertensive disorders. I believe we need to include all relevant codes and rename the list pregnancy-induced hypertensive disorders. I added these to the Danish list, you are welcome to create a separate list if you like."
+PretermBUNSP,Not relevant in DK,All pregnancies ending in a delivery of a liveborn (any gestational age) or a stillborn (week 22 onwards) child gets recorded in the Medical Birth Registry. Gestational age is also recorded here in days.
+SpontaneousAbortion,Reviewed,"In Denmark comes with gestational age recorded in separate fields, which should be used before resorting to a default imputation value"
+StillBirth,Not relevant in DK,All stillbirths (defined at 22+ gestational weeks) are recorded in the Danish Medical Birth Registry. No codelist is needed.
+,,
+,,
+,,
+,,
+,,
+,,
