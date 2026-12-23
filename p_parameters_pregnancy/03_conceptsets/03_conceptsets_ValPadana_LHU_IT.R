@@ -1,15 +1,15 @@
 # date: 13-11-2023
-# datasource: ATS
-# DAP: ATS
+# datasource: ValPadana_LHU_IT
+# DAP: ValPadana_LHU_IT
 # author: Katia.santaca
 # version: 2.0
 # changelog: 
 
-####### LOAD PROCEDURES for ATS nuova versione: ITA_procedures_coding_system ICD9PROC, gli icd9 non ci sono , perchè gli altri li hanno messi?
+####### LOAD PROCEDURES for ValPadana_LHU_IT nuova versione: ITA_procedures_coding_system ICD9PROC, gli icd9 non ci sono , perchè gli altri li hanno messi?
 
 ####### Codes for tests for gestational diabetes ###############
 #ITA_procedures_coding_system  non distinguiamo  
-# concept_set_codes_pregnancy_datasource[["gestational_diabetes"]][["ATS"]][["ICD9CM"]] <- c("64880","64881","64882","64883","64884")
+# concept_set_codes_pregnancy_datasource[["gestational_diabetes"]][["ValPadana_LHU_IT"]][["ICD9CM"]] <- c("64880","64881","64882","64883","64884")
 #648.80;Abnormal glucose tolerance of mother, unspecified as to episode of care or not applicable presente senza 0
 #648.81;Abnormal glucose tolerance of mother, delivered, with or without mention of antepartum condition
 #648.82;Abnormal glucose tolerance of mother, delivered, with mention of postpartum complication
@@ -21,7 +21,7 @@
 #ITA_procedures_coding_system 8878 procedura troppo vaga 
 
 ####### Codes for amniocentesis ###############
-concept_set_codes_pregnancy_datasource[["amniocentesis"]][["ATS"]][["ICD9PROC"]] <- c("751", "7531", "7537")
+concept_set_codes_pregnancy_datasource[["amniocentesis"]][["ValPadana_LHU_IT"]][["ICD9PROC"]] <- c("751", "7531", "7537")
 #Diagnostic amniocentesis 75.1   
 #ANOMALIE DELL'URACO  75.37
 #Amnioscopy  75.31
@@ -29,12 +29,12 @@ concept_set_codes_pregnancy_datasource[["amniocentesis"]][["ATS"]][["ICD9PROC"]]
   #concept_set_codes_pregnancy_datasource[["amniocentesis"]][["VID"]][["ICD9"]] <- c("75.1") #ICD-9-MC (is also captured in "others")  ICD9CM
 
 ####### Codes for Chorionic Villus Sampling ###############
-concept_set_codes_pregnancy_datasource[["Chorionic_Villus_Sampling"]][["ATS"]][["ICD9PROC"]] <- c("7533") #ICD-9-MC (is also captured in "others")
+concept_set_codes_pregnancy_datasource[["Chorionic_Villus_Sampling"]][["ValPadana_LHU_IT"]][["ICD9PROC"]] <- c("7533") #ICD-9-MC (is also captured in "others")
 #75.33 Fetal blood sampling and biopsy
 
 # ####### Codes for tests for others ############### DA SISTEMARE CODICI SOTTO
-concept_set_codes_pregnancy_datasource[["others"]][["ATS"]][["ITA_procedures_coding_system"]] <- c("8878", "90431")
-concept_set_codes_pregnancy_datasource[["others"]][["ATS"]][["Italian code system for exemptions"]] <- c("M50","M20","M30","M36","M12","M41","M08","M07","M00","M99","M35","M38","M24","M06","M10","M28","M09","M32","M37","M16","M31","M21","M14","M25","M13","M15","M34","M40","M26","M33","M11","M18","M19","M22","M29","M17","M23","M27","M05","M60","M39","M04","M01","M03","M02","M52")
+concept_set_codes_pregnancy_datasource[["others"]][["ValPadana_LHU_IT"]][["ITA_procedures_coding_system"]] <- c("8878", "90431")
+concept_set_codes_pregnancy_datasource[["others"]][["ValPadana_LHU_IT"]][["Italian code system for exemptions"]] <- c("M50","M20","M30","M36","M12","M41","M08","M07","M00","M99","M35","M38","M24","M06","M10","M28","M09","M32","M37","M16","M31","M21","M14","M25","M13","M15","M34","M40","M26","M33","M11","M18","M19","M22","M29","M17","M23","M27","M05","M60","M39","M04","M01","M03","M02","M52")
 #878 Diagnostic ultrasound of gravid uterus / ECOGRAFIA OSTETRICA
 #ECOGRAFIA GRAVIDANZA (1 TRIMESTRE)
 #ECOGRAFIA GRAVIDANZA (2 TRIMESTRE)
@@ -50,7 +50,7 @@ concept_set_codes_pregnancy_datasource[["others"]][["ATS"]][["Italian code syste
 #758 TAMPONAMENTO OSTETRICO DELL' UTERO O DELL
 
 
-#concept_set_codes_pregnancy_datasource[["others"]][["ATS"]][["ICD9CM"]] <- c("66970") #ICD-9-MC (is also captured in "others")
+#concept_set_codes_pregnancy_datasource[["others"]][["ValPadana_LHU_IT"]][["ICD9CM"]] <- c("66970") #ICD-9-MC (is also captured in "others")
 #66970 TAGLIO CESAREO,SENZA MENZIONE DELL'INDICAZIONE,EPISODIO DI CURA NON SPECIFICATO
 
 
@@ -122,7 +122,7 @@ concept_set_codes_pregnancy_datasource[["others"]][["ATS"]][["Italian code syste
 
 #todo: AGGIUNGERE?? no vaghe
 
-##concept_set_codes_pregnancy_datasource[["others"]][["ATS"]][["ITA_procedures_coding_system"]] <- c()
+##concept_set_codes_pregnancy_datasource[["others"]][["ValPadana_LHU_IT"]][["ITA_procedures_coding_system"]] <- c()
 #90233- FOLLITROPINA (FSH) [S/U] - Utilizzato per la 'Ricerca fertilità per Gravidanza'
 #90323-LUTEOTROPINA (LH) [S/U] -'Ricerca fertilità per Gravidanza' Utilizzato per la'fecondazione assistita'
 #90493 Indirect Coombs test

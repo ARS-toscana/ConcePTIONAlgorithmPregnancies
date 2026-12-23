@@ -1,11 +1,11 @@
-#------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------
 # ConcePTION_Algorithm_Pregnancies script
 #
-# v6 - 13 01 2025
-# authors: Claudia Bartolini, Rosa Gini, Giorgio Limoncella, Olga Paoletti, Davide Messina
+# v7.1.1 - 21 12 2026
+# authors: Claudia Bartolini, Rosa Gini, Giorgio Limoncella, Olga Paoletti, Davide Messina, Sabrina Giometto 
 # 
 # link: https://github.com/ARS-toscana/ConcePTIONAlgorithmPregnancies
-#------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------
 
 
 
@@ -42,51 +42,52 @@ source(paste0(thisdir,"/p_parameters_pregnancy/04_algorithms_pregnancy.R"))
 source(paste0(thisdir,"/p_parameters_pregnancy/05_check_coding_system.R"))
 source(paste0(thisdir,"/p_parameters_pregnancy/06_documentation_all_datasources.R"))
 #source(paste0(thisdir,"/p_parameters_pregnancy/step_07_create_documentation.R")) 
+source(paste0(thisdir,"/p_parameters/99_saving_all_parameters.R"))
 
 #run scripts
 
 # 01 RETRIEVE RECORDS FRM CDM
-system.time(source(paste0(thisdir,"/p_steps/step_01_1_T2.1_create_spells.R")))
-system.time(source(paste0(thisdir,"/p_steps/step_01_2_T2.1_create_dates_in_PERSONS.R")))
-system.time(source(paste0(thisdir,"/p_steps/step_01_3_T2.2_population_description.R")))  
+launch_step("/p_steps/step_01_1_T2.1_create_spells.R")
+launch_step("/p_steps/step_01_2_T2.1_create_dates_in_PERSONS.R")
+launch_step("/p_steps/step_01_3_T2.2_population_description.R")
 
 # 01 RETRIEVE RECORDS FRM CDM FOR PREGNANCY
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_01_01_T2.1_create_prompt_datasets.R")))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_01_02_T2.1_create_itemsets_datasets.R")))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_01_03_T2.1_create_conceptset_datasets.R")))
-#system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_01_04_T2.1_create_conceptset_datasets.R")))
+launch_step("/p_steps_pregnancy/step_01_01_T2.1_create_prompt_datasets.R")
+launch_step("/p_steps_pregnancy/step_01_02_T2.1_create_itemsets_datasets.R")
+launch_step("/p_steps_pregnancy/step_01_03_T2.1_create_conceptset_datasets.R")
+#launch_step("/p_steps_pregnancy/step_01_04_T2.1_create_conceptset_datasets.R")
 
 
 # 02 CREATE PREGNANCIES 
-source(paste0(thisdir,"/p_steps_pregnancy/step_02_01_T2.2_create_pregnancies_from_prompts.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_02_02_T2.2_create_pregnancies_from_conceptsets.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_02_03_T2.2_create_pregnancies_from_itemsets.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_02_04_T2.2_create_pregnancies_from_EUROCAT.R")) 
+launch_step("/p_steps_pregnancy/step_02_01_T2.2_create_pregnancies_from_prompts.R")
+launch_step("/p_steps_pregnancy/step_02_02_T2.2_create_pregnancies_from_conceptsets.R") 
+launch_step("/p_steps_pregnancy/step_02_03_T2.2_create_pregnancies_from_itemsets.R")
+launch_step("/p_steps_pregnancy/step_02_04_T2.2_create_pregnancies_from_EUROCAT.R")
 
 # 03 CHECK INTERNAL CONSISTENCY
-source(paste0(thisdir,"/p_steps_pregnancy/step_03_01_T2.2_internal_consistency_for_prompts.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_03_02_T2.2_internal_consistency_for_conceptsets.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_03_03_T2.2_internal_consistency_for_itemsets.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_03_04_T2.2_internal_consistency_for_EUROCAT.R")) 
+launch_step("/p_steps_pregnancy/step_03_01_T2.2_internal_consistency_for_prompts.R")
+launch_step("/p_steps_pregnancy/step_03_02_T2.2_internal_consistency_for_conceptsets.R") 
+launch_step("/p_steps_pregnancy/step_03_03_T2.2_internal_consistency_for_itemsets.R")
+launch_step("/p_steps_pregnancy/step_03_04_T2.2_internal_consistency_for_EUROCAT.R")
 
 # 04 PROCESS PREGNANCY
-source(paste0(thisdir,"/p_steps_pregnancy/step_04_01_T2.2_process_pregnancies_excluded.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_04_02_T2.2_create_flowchart.R")) 
+launch_step("/p_steps_pregnancy/step_04_01_T2.2_process_pregnancies_excluded.R")
+launch_step("/p_steps_pregnancy/step_04_02_T2.2_create_flowchart.R")
 
 # 05 MAIN RECONCILIATION
-source(paste0(thisdir,"/p_steps_pregnancy/step_05_01_T2.3_merge_stream_of_same_person.R"))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_05_02_T2.2_reconciliation.R")))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_05_03_predictive_model.R")))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_05_05_adding_PROMPT_with_missing_month.R")))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_05_04_check_overlap.R")))
-system.time(source(paste0(thisdir,"/p_steps_pregnancy/step_05_05_create_D3_final.R")))
+launch_step("/p_steps_pregnancy/step_05_01_T2.3_merge_stream_of_same_person.R")
+launch_step("/p_steps_pregnancy/step_05_02_T2.2_reconciliation.R")
+launch_step("/p_steps_pregnancy/step_05_03_predictive_model.R")
+launch_step("/p_steps_pregnancy/step_05_05_adding_PROMPT_with_missing_month.R")
+launch_step("/p_steps_pregnancy/step_05_04_check_overlap.R")
+launch_step("/p_steps_pregnancy/step_05_05_create_D3_final.R")
 
 # 06 SAMPLE FROM PREGNANCY COHORT 
-source(paste0(thisdir,"/p_steps_pregnancy/step_06_01_sample_from_pregnancies.R")) 
+launch_step("/p_steps_pregnancy/step_06_01_sample_from_pregnancies.R")
 
 # 07 PREGNANCIES DESCRIPTION
-source(paste0(thisdir,"/p_steps_pregnancy/step_07_01_create_aggregated_tables.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_07_02_pregnancies_description.R")) 
-source(paste0(thisdir,"/p_steps_pregnancy/step_07_04_create_aggregated_tables_for_manuscript.R")) 
+launch_step("/p_steps_pregnancy/step_07_01_create_aggregated_tables.R")
+launch_step("/p_steps_pregnancy/step_07_02_pregnancies_description.R")
+launch_step("/p_steps_pregnancy/step_07_04_create_aggregated_tables_for_manuscript.R")
 
 

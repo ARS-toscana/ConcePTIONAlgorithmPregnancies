@@ -733,10 +733,10 @@ while (D3_gop[,.N]!=0) {
     
     
     #---------------------------------------
-    # Additional Rule order quality ATS 14.5 
+    # Additional Rule order quality ValPadana_LHU_IT 14.5 
     #---------------------------------------
     D3_gop <- D3_gop[n == 1 & new_group_next_record != 1 &  recon == 0 & order_quality_next_record == 14.5,
-                     `:=`( pregnancy_start_date = pregnancy_end_date - gestage_next_record,
+                     `:=`( pregnancy_start_date = pregnancy_end_date - gestational_age_next_record,
                            algorithm_for_reconciliation = paste0(algorithm_for_reconciliation, "PR:OnlyStartUpdated_"),
                            imputed_start_of_pregnancy = 0,
                            meaning_start_date = shift(meaning_start_date, n = i,  fill = "updated_from_prompt", type=c("lead")))]

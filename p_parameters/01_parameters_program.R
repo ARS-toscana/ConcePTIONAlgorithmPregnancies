@@ -112,6 +112,7 @@ source(paste0(dirmacro,"RecoverAllRecordsOfAPregnanciesList.R"))
 source(paste0(dirmacro,"list_of_list_to_df.R"))
 source(paste0(dirmacro,"df_to_list_of_list.R"))
 source(paste0(dirmacro,"CompareListsOfCodes.R"))
+source(file.path(dirmacro,"launch_step.R"))
 
 `%notin%` <- Negate(`%in%`)
 
@@ -176,6 +177,7 @@ thisdatasource_has_prescriptions <- ifelse(thisdatasource %in% datasources_presc
 # datasources with PERSON_RELATIONSHIP
 par_date <- vector(mode="list")
 par_date[["DANREG"]] <- as.Date("2025-12-31")
+par_date[["UOSL"]] <- study_end
 
 #############################################
 #SAVE METADATA TO direxp
