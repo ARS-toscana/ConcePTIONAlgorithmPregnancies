@@ -182,7 +182,7 @@ par_date[["DANREG"]] <- as.Date("2025-12-31")
 if(thisdatasource=="FinReg") {
   
   dir <- paste0(thisdir, "/p_macro/polars")
-  untar(file.path(dir, "libr_polars-1.5.0-rc.2-x86_64-unknown-linux-gnu.tar.gz"), exdir = dir)
+  untar(file.path(dir, "libr_polars-1.6.0-rc.2-x86_64-unknown-linux-gnu.tar.gz"), exdir = dir)
   file.exists(file.path(dir, "libr_polars.a"))
   
   Sys.setenv(
@@ -191,7 +191,7 @@ if(thisdatasource=="FinReg") {
   )
   
   install.packages("rlang")
-  install.packages(file.path(dir, "r-polars-1.5.0.tar.gz"), repos = NULL, type = "source")
+  install.packages(file.path(dir, "r-polars-1.6.0.tar.gz"), repos = NULL, type = "source")
   
   library(polars)  
 }
